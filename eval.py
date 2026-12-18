@@ -18,6 +18,7 @@ Sorties dans results/ :
   results_table.md     tableau du rapport
   case_by_case.md      cas améliorés / dégradés d'un niveau à l'autre, et entre variantes du niveau 1
   objectifs.md         objectifs chiffrés de la fiche de thème : atteints ou non
+  relecteur.md         effet du relecteur (niveau 3) sur les réponses justes et fausses du niveau 2
   errors_level<N>.md   erreurs commentées (les commentaires sont lus dans results/commentaires.csv)
 """
 import argparse
@@ -264,6 +265,19 @@ def write_objectives(summary):
     (RESULTS_DIR / "objectifs.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def write_reviewer_effect(rows):
+    """Que fait le relecteur ? On compare les niveaux 2 et 3 essai par essai (même cas, même graine)."""
+    level2 = {(r["case_id"], r["trial"]): r["correct"] for r in rows
+              if r["level"] == "2" and r["variant"] == "hybrid"}
+    level3 = [r for r in rows if r["level"] == "3" and (r["case_id"], r["trial"]) in level2]
+    lines = ["| Réponse du niveau 2 | Essais | Critiquées par le relecteur | Justes au niveau 3 |", "|---|---|---|---|"]
+    for value, label in (("1", "juste"), ("0", "fausse")):
+        group = [r for r in level3 if level2[(r["case_id"], r["trial"])] == value]
+        criticized = sum("RELECTURE_A_CORRIGER" in r["tool_calls"] for r in group)
+        lines.append(f"| {label} | {len(group)} | {criticized} | {sum(r['correct'] == '1' for r in group)} |")
+    (RESULTS_DIR / "relecteur.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def load_comments():
     """Commentaires d'erreurs écrits à la main : {(niveau, cas): (catégorie, commentaire)}."""
     if not COMMENTS.exists():
@@ -343,6 +357,7 @@ def report():
         detail.append(f"- {name} : améliorés {', '.join(up) or 'aucun'} ; dégradés {', '.join(down) or 'aucun'}")
     (RESULTS_DIR / "case_by_case.md").write_text("\n".join(cbc + [""] + detail) + "\n", encoding="utf-8")
     write_objectives(summary)
+    write_reviewer_effect(rows)
 
     # Erreurs à commenter
     comments = load_comments()

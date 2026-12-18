@@ -4,7 +4,7 @@ Projet IA générative · Data&IA · Dr Issam Falih · parcours Texte · Wendy B
 
 ## 1. Problème
 
-Des centaines d'articles affirment avoir trouvé une stratégie qui bat le marché, une « anomalie ». Beaucoup ne résistent pas à une nouvelle vérification : McLean et Pontiff (2016) mesurent des rendements plus faibles de 26 % hors échantillon et de 58 % après publication. Un étudiant en finance ou un analyste junior qui pose la question à un LLM seul reçoit une réponse assurée, dont les chiffres sont souvent inventés. AlphaAudit répond à partir de la fiche de l'article et d'un calcul refait sur les rendements réels. La question du projet est : **qu'apportent, en chiffres, le RAG, puis les outils, puis un agent relecteur ?**
+Des centaines d'articles affirment avoir trouvé une stratégie qui bat le marché, une « anomalie ». Beaucoup ne résistent pas à une nouvelle vérification : McLean et Pontiff (2016) mesurent des rendements plus faibles de 26 % hors échantillon et de 58 % après publication. Un étudiant en finance ou un analyste junior qui pose la question à un LLM seul n'obtient aucun chiffre vérifiable : le modèle n'a ni l'article, ni les rendements. AlphaAudit répond à partir de la fiche de l'article et d'un calcul refait sur les rendements réels. La question du projet est : **qu'apportent, en chiffres, le RAG, puis les outils, puis un agent relecteur ?**
 
 ## 2. Système
 
@@ -35,3 +35,54 @@ Le même LLM (Qwen2.5 7B, en local avec Ollama, sans GPU) et le même prompt sys
 - **Un changement à la fois** : les trois variantes du niveau 1 ne diffèrent que par la recherche.
 - **Confirmation** : elle est toujours refusée pendant l'évaluation ; le cas M10 vérifie qu'elle a été demandée.
 - **Fidélité** : part des chiffres de la réponse retrouvés, à l'arrondi près, dans les passages, les résultats d'outils ou la question.
+
+## 4. Résultats
+
+{{results_table}}
+
+*Colonnes « N1 » et « N2 » : versions principales, avec recherche hybride. « N2 controle » : variante ajoutée après coup (voir plus bas).*
+
+{{case_by_case}}
+
+*Un cas est réussi s'il l'est à au moins la moitié des essais. p : probabilité d'un écart au moins aussi grand si les deux systèmes se valaient.*
+
+- **Le RAG est le seul gain net** : l'exactitude passe de {{N0.exactitude}} à {{N1.exactitude}}. Le niveau 0 n'invente presque rien, car le prompt l'autorise à s'abstenir : il refuse ou demande une précision.
+- **Les outils ouvrent les questions de calcul, mais coûtent l'abstention.** Les cas multi-étapes passent de {{N1.exactitude_multi}} à {{N2.exactitude_multi}}, et l'abstention correcte tombe de {{N1.abstention_correcte}} à {{N2.abstention_correcte}}. Au total, l'exactitude reste à {{N2.exactitude}}.
+- **Le relecteur n'apporte rien** : exactitude de {{N3.exactitude}} et pass^3 de {{N3.pass_hat_3}} (contre {{N2.pass_hat_3}}), pour deux fois plus de tokens. Il critique souvent des réponses justes :
+
+{{relecteur}}
+
+- **La recherche n'est pas le point faible** : le Recall@5 est de {{N1.recall_at_5}}. BM25 seul fait au moins aussi bien que l'hybride en exactitude ; l'écart n'est pas significatif et nous gardons l'hybride, choisi avant de mesurer.
+
+VARIANTE_A_ECRIRE
+
+{{objectifs}}
+
+## 5. Analyse d'erreurs
+
+Les erreurs commentées une par une (7 ou 8 par niveau) sont dans `results/errors_level0.md` à `errors_level3.md`. Voici les principales.
+
+| Niveau | Cas | Cause | Ce qui s'est passé |
+|---|---|---|---|
+| 0 | D04, D16, D18 | abstention | Le modèle refuse de répondre sans source, même pour un chiffre connu. |
+| 0 | M01, M08 | outil, raisonnement | Aucun calcul possible ; NOA devient « Non-Overlapping Anomalies ». |
+| 1 | D01, D06 | format | Réponse finale juste, mais précédée d'une « PRÉCISION » inutile. |
+| 1 | D03, D10, D12 | raisonnement | La bonne fiche est retrouvée mais mal lue (« JF » n'est pas reconnu). |
+| 2 | M02, M05, M06 | outil | L'agent demande une période déjà donnée, ou dit un signal inconnu, sans appeler l'outil. |
+| 2 | N04, A02 | abstention | Avoir des outils pousse à agir : l'agent ne s'abstient plus et ne voit plus l'ambiguïté. |
+| 3 | M07, D14 | raisonnement, format | Le calcul était juste ; après la critique, l'agent doute de son propre chiffre. |
+| 3 | D15, M05 | raisonnement, outil | Le relecteur voit un problème, mais la révision répète l'erreur. |
+
+**La cause commune** est la règle « PRÉCISION » du prompt : un modèle de 7 milliards de paramètres l'applique beaucoup trop souvent. Nous n'avons pas modifié ce prompt, pour ne pas l'ajuster au jeu de test.
+
+## 6. Limites
+
+- **Peu de cas** : avec 40 cas, seuls de grands écarts sont significatifs ; les groupes de 5 cas ne donnent qu'un ordre de grandeur.
+- **Un seul petit modèle**, sans GPU : un modèle plus grand profiterait sans doute mieux des outils et du relecteur.
+- **Notation automatique stricte** : une bonne réponse précédée de « PRÉCISION » est comptée fausse.
+- **Notation corrigée en cours de route** : quand une réponse contient « PRÉCISION » et « JE NE SAIS PAS », le premier décide. Cette règle date du 18 décembre, après lecture de quelques réponses ; toutes ont été renotées avec elle, et 3 notes du niveau 0 ont changé.
+- **Fidélité ≠ justesse** : elle vérifie que les chiffres viennent des preuves, pas qu'ils répondent à la question.
+
+## 7. Usage des assistants IA
+
+Claude (Anthropic) a été utilisé pour écrire une grande partie du projet : le code et ses tests, le jeu de test, la mise au point des consignes de l'agent, l'analyse des erreurs et la rédaction de ce rapport. Les mesures viennent de Qwen2.5 7B, en local, et tous les chiffres de résultat sont recalculés par `eval.py`.

@@ -12,7 +12,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("question")
     p.add_argument("--level", type=int, default=2, choices=[0, 1, 2, 3])
-    p.add_argument("--variant", default="hybrid", choices=["bm25", "dense", "hybrid"])
+    p.add_argument("--variant", default="hybrid", choices=["bm25", "dense", "hybrid", "controle"])
     args = p.parse_args()
 
     app, _ = build([args.level], args.variant)

@@ -18,8 +18,8 @@ résiste pas à une nouvelle vérification. Nous avons construit AlphaAudit, un 
 ## 0:30 – 1:00 · Niveau 0 (personne 1)
 
 `python run.py --level 0 "<Q1>"`
-Montrer que la réponse donne des chiffres assurés, sans source. « Ces chiffres sont invérifiables : le modèle ne
-connaît pas les rendements réels. »
+Montrer que le modèle ne donne aucun chiffre vérifiable : il demande une précision ou s'abstient. « Sans l'article ni
+les rendements réels, il ne peut pas répondre. »
 
 ## 1:00 – 1:45 · Niveau 1 (personne 2)
 

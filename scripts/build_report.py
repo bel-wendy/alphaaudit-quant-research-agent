@@ -3,7 +3,7 @@
 Aucun chiffre de résultat n'est recopié à la main : le texte contient des balises remplacées ici.
   {{N2.exactitude}}        une case de summary.csv (niveau 2, variante principale)
   {{N1-bm25.recall_at_5}}  la même chose pour une variante du niveau 1
-  {{results_table}}        le contenu de results/results_table.md (idem case_by_case, objectifs)
+  {{results_table}}        le contenu de results/results_table.md (idem case_by_case, objectifs, relecteur)
 
 Usage :  python eval.py --report-only  puis  python scripts/build_report.py
 Le PDF est imprimé par Microsoft Edge ou Chrome. Sans navigateur, ouvrir rapport.html et l'imprimer.
@@ -40,7 +40,7 @@ def load_values():
 
 def fill(text):
     values = load_values()
-    for name in ("results_table", "case_by_case", "objectifs"):
+    for name in ("results_table", "case_by_case", "objectifs", "relecteur"):
         table = (RESULTS_DIR / f"{name}.md").read_text(encoding="utf-8")
         values[name] = "\n".join(l for l in table.splitlines() if l.startswith("|"))
     unknown = set(re.findall(r"\{\{(.+?)\}\}", text)) - set(values)

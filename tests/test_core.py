@@ -223,7 +223,7 @@ def test_eval_pipeline(monkeypatch, tmp_path, returns, corpus):
     ev.report()
     table = (tmp_path / "results_table.md").read_text(encoding="utf-8")
     assert table.splitlines()[0] == "| Mesure | N0 | N1 | N2 | N3 |"
-    assert (tmp_path / "objectifs.md").exists()
+    assert (tmp_path / "objectifs.md").exists() and (tmp_path / "relecteur.md").exists()
     assert (tmp_path / "case_by_case.md").exists() and (tmp_path / "errors_level0.md").exists()
 
 
