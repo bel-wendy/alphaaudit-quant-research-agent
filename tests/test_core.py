@@ -290,3 +290,9 @@ def test_sign_test():
     assert ev.sign_test(0, 0) == 1.0
     assert ev.sign_test(5, 5) == 1.0
     assert math.isclose(ev.sign_test(6, 0), 2 / 64)
+
+
+def test_citations():
+    passages = [{"doc": "Mom12m"}, {"doc": "GP"}]
+    assert grading.citations({"answer": "Aucune source.", "passages": passages})[1] == []
+    assert grading.citations({"answer": "Voir [2] et [7].", "passages": passages}) == (0.5, ["GP"])

@@ -144,10 +144,10 @@ def recall_at_k(gold, retrieved):
 
 
 def citations(out):
-    """Renvoie (taux de citations valides, au moins une citation vers un document attendu)."""
+    """Renvoie (taux de citations valides, liste des documents cités)."""
     cited = [int(n) for n in re.findall(r"\[(\d+)\]", out["answer"])]
     if not cited:
-        return float("nan"), False
+        return float("nan"), []
     passages = out["passages"]
     valid = [n for n in cited if 1 <= n <= len(passages)]
     return len(valid) / len(cited), [passages[n - 1]["doc"] for n in valid]
