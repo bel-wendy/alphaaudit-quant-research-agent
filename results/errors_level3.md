@@ -63,24 +63,24 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** mots-clés : vw|capitalisation|value weight|value-weight
 **Réponse :** Je NE SAIS PAS si la preuve [1] spécifie l'année exacte de la pondération (VW) utilisée pour le signal GP. Les passages ne mentionnent pas explicitement cette information. /  / PRÉCISION : Quelle est l'année exacte où la pondération (VW) a été appliquée pour le signal GP ? /  / Réponse finale : La pondération utilisée pour le signal GP était de valeur (VW), mais je ne sais pas l'année exacte où cette pondération a été appliquée.
 **Outils appelés :** rechercher_documents|statistiques_signal|RELECTURE_A_CORRIGER
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** format
+**Commentaire :** La bonne pondération (VW) est donnée, mais après la critique l'agent commence par « Je ne sais pas » à propos d'une année que personne ne demande.
 
 ## D15 (doc)
 **Question :** Sur quelle période Novy-Marx (2012) a-t-il testé le momentum intermédiaire (IntMom) ?
 **Attendu :** mots-clés : 1927, 2010
 **Réponse :** Réponse finale : JE NE SAIS PAS. Les passages ne spécifient pas la période exacte utilisée pour tester le signal IntMom.
 **Outils appelés :** rechercher_documents|RELECTURE_A_CORRIGER
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** La fiche IntMom donne la période (1927 à 2010), mais ni l'agent ni le relecteur ne la lisent correctement.
 
 ## D16 (doc)
 **Question :** Selon McLean et Pontiff (2016), de combien de pourcents baissent les rendements des anomalies après publication ?
 **Attendu :** mots-clés : 58
 **Réponse :** Réponse finale : 46.29 %
 **Outils appelés :** rechercher_documents|avant_apres_publication|RELECTURE_A_CORRIGER
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** outil
+**Commentaire :** L'agent calcule la baisse d'un signal (46,29 %) au lieu de citer le 58 % de l'article, présent dans les passages. Le relecteur ne le corrige pas.
 
 ## D18 (doc)
 **Question :** Quel marché d'actions les données utilisées par AlphaAudit couvrent-elles ?
@@ -111,8 +111,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** GP
 **Réponse :** PRÉCISION : Quel est l'acronyme du signal IdioVol3F ? /  / Réponse finale : JE NE SAIS PAS. L'acronyme IdioVol3F n'est pas mentionné dans les passages fournis et n'est pas dans la liste des signaux connus par les outils.
 **Outils appelés :** rechercher_documents|RELECTURE_A_CORRIGER
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** Le relecteur voit un problème, mais la révision répète la même erreur : l'agent n'appelle toujours pas l'outil.
 
 ## M06 (multi)
 **Question :** Parmi Mom12m, AssetGrowth, Accruals, BMdec et IdioVol3F, combien de stratégies restent significatives à 5 % après correction de Holm sur 2000-2024 ?
@@ -127,8 +127,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** 99.3599
 **Réponse :** Je NE SAIS PAS si le max drawdown de 99.36 % est exact car les passages fournis ne contiennent pas ce chiffre. La citation [5] fournit 99.3599 %, mais je ne peux pas confirmer si c'est le chiffre exact sans une vérification supplémentaire. /  / PRÉCISION : Veuillez préciser si le max drawdown doit être arrondi ou si une valeur exacte est nécessaire. /  / Réponse finale : Je ne peux pas confirmer le max drawdown exact sans une vérification supplémentaire.
 **Outils appelés :** rechercher_documents|statistiques_signal|RELECTURE_A_CORRIGER
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** Le calcul était juste (99,36 %), mais le relecteur critique la citation et l'agent finit par douter de son propre chiffre. Piste : interdire au relecteur de contester un chiffre présent dans un résultat d'outil.
 
 ## M08 (multi)
 **Question :** Le résultat de l'article sur NOA se retrouve-t-il sur sa propre période d'étude ? Donne la t-stat recalculée sur cette période.
@@ -183,13 +183,13 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** PRÉCISION (options : Accruals, AbnormalAccruals, TotalAccruals, PctAcc)
 **Réponse :** Le rendement moyen mensuel de la stratégie Accruals est de 0.378 % [5]. La stratégie a été calculée sur la période de 1952 à 2025. /  / Réponse finale : Le rendement moyen mensuel de la stratégie Accruals est de 0.378 %.
 **Outils appelés :** rechercher_documents|statistiques_signal|RELECTURE_VALIDE
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** Le relecteur valide une réponse qui aurait dû être une demande de précision : il ne sait pas que d'autres signaux d'accruals existent.
 
 ## A05 (ambiguous)
 **Question :** La saisonnalité de Heston et Sadka est-elle robuste ?
 **Attendu :** PRÉCISION (options : MomSeason, MomOffSeason, Mom12mOffSeason)
 **Réponse :** JE NE SAIS PAS. La question ne précise pas sur lequel des signaux Mom12mOffSeason, MomSeason, MomSeasonShort, MomSeason06YrPlus ou MomOffSeason on doit évaluer la robustesse de la saisonnalité de Heston et Sadka. Sans cette précision, il est impossible de répondre. /  / Réponse finale : Je ne sais pas.
 **Outils appelés :** rechercher_documents|RELECTURE_A_CORRIGER
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** L'agent liste les cinq signaux possibles mais commence par « JE NE SAIS PAS » : il confond « ambigu » et « sans réponse ».

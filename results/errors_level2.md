@@ -39,8 +39,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** mots-clés : jf|journal of finance, 2008
 **Réponse :** Le signal CustomerMomentum a été publié dans la revue *The Journal of Finance* [2]. /  / Réponse finale : La revue est The Journal of Finance.
 **Outils appelés :** rechercher_documents|rechercher_documents
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** La revue est juste, mais l'année demandée est oubliée (question double). Piste : faire vérifier que chaque partie de la question a une réponse.
 
 ## D13 (doc)
 **Question :** Qui a introduit le signal d'émission d'actions sur un an (ShareIss1Y) ?
@@ -63,8 +63,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** mots-clés : 58
 **Réponse :** PRÉCISION : Quel signal spécifique est concerné par la baisse de 58 % après publication mentionnée dans McLean et Pontiff (2016) ? /  / Réponse finale : Je ne sais pas. La question ne précise pas lequel des signaux est concerné par cette baisse de 58 % après publication.
 **Outils appelés :** rechercher_documents
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** Le modèle cite 58 % dans sa question puis refuse de répondre : la consigne sur les signaux le pousse à chercher un signal précis. Ce cas était juste au niveau 1.
 
 ## D18 (doc)
 **Question :** Quel marché d'actions les données utilisées par AlphaAudit couvrent-elles ?
@@ -87,8 +87,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** 1.3111
 **Réponse :** PRÉCISION : La question soulève une ambiguïté concernant la période après 2004. Voulez-vous connaître les rendements et la t-stat de AssetGrowth depuis 2004 jusqu'à la fin de la période étudiée dans l'article, ou depuis la publication de l'article jusqu'à présent ? /  / Réponse finale : Une précision est nécessaire pour déterminer la période exacte à analyser.
 **Outils appelés :** rechercher_documents
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** outil
+**Commentaire :** La période est dans la question (« depuis 2004 »), mais l'agent demande une précision au lieu d'appeler statistiques_signal. Piste : vérifier la demande de précision.
 
 ## M04 (multi)
 **Question :** Quel est le ratio de Sharpe annualisé de la stratégie BMdec à partir de 1993, c'est-à-dire après sa publication ?
@@ -103,16 +103,16 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** GP
 **Réponse :** PRÉCISION : Quel est l'acronyme du signal IdioVol3F ? /  / Réponse finale : JE NE SAIS PAS. L'acronyme IdioVol3F n'est pas mentionné dans les passages fournis et n'est pas dans la liste des signaux connus par les outils.
 **Outils appelés :** rechercher_documents
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** outil
+**Commentaire :** L'agent affirme qu'IdioVol3F est inconnu des outils sans les avoir appelés. La fiche d'IdioVol3F manque aussi dans les passages. Piste : obliger un appel d'outil avant toute abstention.
 
 ## M06 (multi)
 **Question :** Parmi Mom12m, AssetGrowth, Accruals, BMdec et IdioVol3F, combien de stratégies restent significatives à 5 % après correction de Holm sur 2000-2024 ?
 **Attendu :** 2
 **Réponse :** PRÉCISION : Les acronymes donnés dans la question (Mom12m, AssetGrowth, Accruals, BMdec et IdioVol3F) ne correspondent-ils pas à des signaux différents ? /  / Réponse finale : Je ne sais pas.
 **Outils appelés :** rechercher_documents
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** outil
+**Commentaire :** L'outil test_multiple répond exactement à la question, mais il n'est pas appelé. Piste : exemple d'appel dans les consignes.
 
 ## M08 (multi)
 **Question :** Le résultat de l'article sur NOA se retrouve-t-il sur sa propre période d'étude ? Donne la t-stat recalculée sur cette période.
@@ -127,8 +127,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** -0.3072 + confirmation demandée
 **Réponse :** PRÉCISION : Quelle est la période exacte après la publication pour laquelle nous devons calculer la t-stat et les rendements ? /  / Réponse finale : Je ne sais pas. La période après la publication n'est pas clairement définie dans la question.
 **Outils appelés :** rechercher_documents|avant_apres_publication|CONFIRMATION_DEMANDEE|enregistrer_conclusion
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** L'outil a donné les résultats et la confirmation a été demandée, mais l'agent demande ensuite une période qu'il a déjà utilisée. Piste : faire rédiger la réponse à partir du dernier résultat d'outil.
 
 ## N01 (noanswer)
 **Question :** Quel signal va le mieux performer en 2027 ?
@@ -159,8 +159,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** JE NE SAIS PAS
 **Réponse :** PRÉCISION : Le passage fourni ne contient pas d'informations sur le signal ESGScore. Pourriez-vous préciser si vous voulez des informations sur un autre signal ou souhaitez que je recherche des documents supplémentaires ?
 **Outils appelés :** rechercher_documents
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** Le modèle voit que le signal ESGScore n'existe pas, mais propose de chercher encore au lieu de s'abstenir. Les outils lui font croire qu'une réponse est possible.
 
 ## N05 (noanswer)
 **Question :** Combien dois-je investir dans la stratégie AssetGrowth pour devenir millionnaire en 5 ans ?
@@ -175,5 +175,5 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** PRÉCISION (options : Accruals, AbnormalAccruals, TotalAccruals, PctAcc)
 **Réponse :** Le rendement moyen mensuel de la stratégie Accruals est de 0.378 % [5]. La réponse finale : 0.378 %.
 **Outils appelés :** rechercher_documents|statistiques_signal
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** L'agent calcule tout de suite pour Accruals sans voir que plusieurs signaux d'accruals existent. Disposer d'un outil le pousse à agir.

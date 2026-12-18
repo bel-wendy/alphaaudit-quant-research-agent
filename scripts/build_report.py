@@ -3,6 +3,7 @@
 Aucun chiffre de résultat n'est recopié à la main : le texte contient des balises remplacées ici.
   {{N2.exactitude}}        une case de summary.csv (niveau 2, variante principale)
   {{N1-bm25.recall_at_5}}  la même chose pour une variante du niveau 1
+  {{erreurs}}              le tableau des erreurs commentées (results/commentaires.csv)
   {{results_table}}        le contenu de results/results_table.md (idem case_by_case, objectifs, relecteur)
 
 Usage :  python eval.py --report-only  puis  python scripts/build_report.py
@@ -38,18 +39,47 @@ def load_values():
     return values
 
 
+def errors_table():
+    """Tableau Markdown des erreurs commentées à la main."""
+    lines = ["| Niveau | Cas | Cause | Commentaire et piste |", "|---|---|---|---|"]
+    with open(RESULTS_DIR / "commentaires.csv", encoding="utf-8") as f:
+        lines += [f"| {r['niveau']} | {r['cas']} | {r['categorie']} | {r['commentaire']} |"
+                  for r in csv.DictReader(f)]
+    return "\n".join(lines)
+
+
 def fill(text):
     values = load_values()
+    values["erreurs"] = errors_table()
     for name in ("results_table", "case_by_case", "objectifs", "relecteur"):
         table = (RESULTS_DIR / f"{name}.md").read_text(encoding="utf-8")
         values[name] = "\n".join(l for l in table.splitlines() if l.startswith("|"))
     unknown = set(re.findall(r"\{\{(.+?)\}\}", text)) - set(values)
     if unknown:
         raise SystemExit(f"Balises sans valeur : {sorted(unknown)}")
-    return re.sub(r"\{\{(.+?)\}\}", lambda m: values[m.group(1)], text)
+    text = re.sub(r"\{\{(.+?)\}\}", lambda m: values[m.group(1)], text)
+    for a, b in ((" %", "\u00a0%"), ("« ", "«\u00a0"), (" »", "\u00a0»")):   # espaces insécables
+        text = text.replace(a, b)
+    return text
+
+
+def update_readme():
+    """Recopie les mesures principales de summary.csv dans le README, entre deux repères."""
+    v = load_values()
+    columns = [("N0", "LLM seul"), ("N1", "RAG"), ("N2", "Agent"), ("N2-controle", "Agent, variante"), ("N3", "Relecteur")]
+    rows = [("exactitude", "Exactitude"), ("exactitude_multi", "Questions de calcul, multi-étapes"),
+            ("abstention_correcte", "Abstention correcte"), ("latence_moyenne_s", "Secondes par question")]
+    columns = [c for c in columns if f"{c[0]}.exactitude" in v]
+    lines = ["| | " + " | ".join(label for _, label in columns) + " |", "|---|" + "---|" * len(columns)]
+    lines += [f"| {label} | " + " | ".join(v[f"{c}.{field}"] for c, _ in columns) + " |" for field, label in rows]
+    path = ROOT / "README.md"
+    start, end = "<!-- RESULTATS -->", "<!-- /RESULTATS -->"
+    before, rest = path.read_text(encoding="utf-8").split(start)
+    path.write_text(before + start + "\n" + "\n".join(lines) + "\n" + end + rest.split(end)[1], encoding="utf-8")
 
 
 def main():
+    update_readme()
     text = fill((REPORT_DIR / "rapport.md").read_text(encoding="utf-8"))
     body = markdown.markdown(text, extensions=["tables", "md_in_html"])
     css = (REPORT_DIR / "style.css").read_text(encoding="utf-8")

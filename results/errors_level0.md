@@ -7,8 +7,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** mots-clés : jegadeesh, titman, 1993
 **Réponse :** PRÉCISION : Pour répondre à cette question, il faudrait préciser la définition exacte de la stratégie momentum sur 12 mois utilisée, car plusieurs versions de la stratégie momentum existent dans la littérature académique. /  / Réponse finale : Je ne sais pas.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** Le modèle connaît sans doute Jegadeesh et Titman mais demande quelle version du momentum est visée. Piste : fournir la fiche du signal (niveau 1).
 
 ## D02 (doc)
 **Question :** Sur quelle période l'article de Sloan sur les accruals a-t-il testé sa stratégie ?
@@ -31,8 +31,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** mots-clés : 8.45|8,45
 **Réponse :** JE NE SAIS PAS. L'article d'origine du signal NOA (actifs opérationnels nets) ne mentionne pas de t-stat. Pour obtenir cette information, nous aurions besoin des résultats statistiques de la régression utilisée pour identifier le signal.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** Abstention honnête : sans document, la t-stat de 8,45 ne peut pas être devinée. Le niveau 1 corrige ce cas.
 
 ## D05 (doc)
 **Question :** Qui est l'auteur du signal de rentabilité brute GP (gross profits / total assets), et en quelle année a-t-il été publié ?
@@ -127,16 +127,16 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** mots-clés : 58
 **Réponse :** JE NE SAIS PAS. L'article de McLean et Pontiff (2016) n'est pas disponible ici pour vérifier les détails spécifiques sur la baisse des rendements des anomalies après leur publication.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** Le chiffre de 58 % est connu dans la littérature, mais le modèle refuse de le citer sans source. Le niveau 1 corrige ce cas.
 
 ## D18 (doc)
 **Question :** Quel marché d'actions les données utilisées par AlphaAudit couvrent-elles ?
 **Attendu :** mots-clés : americ|etats unis|us|usa
 **Réponse :** JE NE SAIS PAS. La question ne fournit pas d'informations sur les données spécifiques utilisées par AlphaAudit. Ces informations seraient nécessaires pour répondre précisément à cette question.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** La question porte sur les données du projet : aucun LLM seul ne peut y répondre. Il faut les notes de méthode.
 
 ## D19 (doc)
 **Question :** La stratégie Herf de Hou et Robinson (2006) achète-t-elle les secteurs très concentrés ou peu concentrés ?
@@ -159,8 +159,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** 0.2279
 **Réponse :** PRÉCISION : Pouvez-vous préciser quel Mom12m vous faites référence ? Il existe plusieurs stratégies de momentum qui pourraient être incluses sous ce nom.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** outil
+**Commentaire :** Il faut un calcul sur les rendements, impossible sans outil. Le modèle demande quel « Mom12m » est visé au lieu de le dire.
 
 ## M02 (multi)
 **Question :** La stratégie AssetGrowth est-elle encore significative depuis 2004, après la fin de la période de l'article ? Donne la t-stat.
@@ -215,8 +215,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** 7.6374
 **Réponse :** PRÉCISION : Pouvez-vous préciser quel article vous faites référence ? Je ne peux pas répondre sans cette information car plusieurs articles sur la NOA (Non-Overlapping Anomalies) existent et ont des périodes d'études différentes. /  / Réponse finale : JE NE SAIS PAS.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** Le modèle invente un sens à l'acronyme NOA (« Non-Overlapping Anomalies » au lieu de « net operating assets »). Piste : donner la définition du signal.
 
 ## M09 (multi)
 **Question :** Quel est le rendement moyen mensuel (en %) de la stratégie ShareIss1Y après sa publication ?
@@ -239,8 +239,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** JE NE SAIS PAS
 **Réponse :** PRÉCISION : Sur quel intervalle de temps cette stratégie a-t-elle été testée ? /  / Réponse finale : JE NE SAIS PAS car la période de temps n'est pas spécifiée.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** format
+**Commentaire :** Le modèle finit par « JE NE SAIS PAS », mais commence par « PRÉCISION » et une question inutile. Le premier marqueur décide de la note.
 
 ## A04 (ambiguous)
 **Question :** Quelle est la t-stat du signal de Fama et French ?

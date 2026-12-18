@@ -7,40 +7,40 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** mots-clés : jegadeesh, titman, 1993
 **Réponse :** PRÉCISION : L'article d'origine mentionne-t-il explicitement l'année de l'introduction de la stratégie momentum sur 12 mois (Mom12m) ? /  / Réponse finale : Jegadeesh et Titman ont introduit la stratégie momentum sur 12 mois dans leur article publié en 1993.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** format
+**Commentaire :** Réponse exacte (Jegadeesh et Titman, 1993), mais précédée d'une demande de précision inutile : comptée fausse. Piste : vérifier la demande de précision.
 
 ## D03 (doc)
 **Question :** Qui a montré que les entreprises dont les actifs augmentent fortement ont ensuite des rendements plus faibles, et dans quelle revue ?
 **Attendu :** mots-clés : cooper, jf|journal of finance
 **Réponse :** JE NE SAIS PAS. L'information sur les entreprises dont les actifs augmentent fortement ayant ensuite des rendements plus faibles n'est pas mentionnée dans les passages fournis. Les passages [1] et [2] parlent respectivement du signal AssetGrowth et DelEqu, mais ne suggèrent pas que les entreprises avec une forte augmentation d'actifs aient des rendements plus faibles.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** La fiche AssetGrowth est bien retrouvée, mais le modèle ne relie pas « achète les valeurs faibles du signal » à « les actifs augmentent, les rendements baissent ». Piste : fiches rédigées en clair.
 
 ## D06 (doc)
 **Question :** Selon Ang et al. (2006), la stratégie IdioVol3F achète-t-elle les actions à volatilité idiosyncratique élevée ou faible ?
 **Attendu :** mots-clés : faible|basse
 **Réponse :** PRÉCISION : Selon les informations fournies, la stratégie IdioVol3F achète-t-elle les actions à volatilité idiosyncratique élevée ou faible ? /  / Réponse finale : La stratégie IdioVol3F achète les valeurs faibles du signal, c'est-à-dire les actions à volatilité idiosyncratique faible [1].
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** format
+**Commentaire :** Même défaut que D01 : la réponse finale est juste (volatilité faible), mais la réponse commence par « PRÉCISION ».
 
 ## D10 (doc)
 **Question :** Quel article a étudié l'effet des suppressions de dividendes (DivOmit) sur les rendements, et en quelle année ?
 **Attendu :** mots-clés : michaely, 1995
 **Réponse :** PRÉCISION : Sur quel intervalle de temps a été étudié l'effet des suppressions de dividendes (DivOmit) ? /  / Réponse finale : JE NE SAIS PAS. L'information sur la période d'étude spécifique pour le signal DivOmit n'est pas fournie dans les passages fournis.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** La fiche DivOmit donne l'article et l'année. Le modèle cherche une période que la question ne demande pas. Piste : reformuler la question avant de répondre.
 
 ## D12 (doc)
 **Question :** Dans quelle revue Cohen et Frazzini ont-ils publié le signal CustomerMomentum, et en quelle année ?
 **Attendu :** mots-clés : jf|journal of finance, 2008
 **Réponse :** PRÉCISION : Sur quel intervalle de dates le signal CustomerMomentum a-t-il été étudié dans l'article de Cohen et Frazzini ? /  / Réponse finale : JE NE SAIS PAS. L'information sur la revue et l'année de publication n'est pas fournie dans les passages fournis.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** La fiche donne « revue JF » et 2008. Le modèle ne reconnaît pas l'abréviation JF. Piste : écrire le nom complet des revues dans les fiches.
 
 ## D13 (doc)
 **Question :** Qui a introduit le signal d'émission d'actions sur un an (ShareIss1Y) ?
@@ -87,8 +87,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** 0.2279
 **Réponse :** PRÉCISION : Le passage [2] ne fournit pas de données spécifiques pour la période 2000 à 2020. Les résultats sont basés sur la période 1964 à 1989. Pour obtenir le rendement moyen mensuel pour la période demandée, nous aurions besoin de données spécifiques pour cette période. /  / Réponse finale : JE NE SAIS PAS
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** outil
+**Commentaire :** Le modèle voit que la période publiée (1964-1989) n'est pas celle demandée, et ne recopie pas le mauvais chiffre. Il manque un outil de calcul.
 
 ## M02 (multi)
 **Question :** La stratégie AssetGrowth est-elle encore significative depuis 2004, après la fin de la période de l'article ? Donne la t-stat.
@@ -143,8 +143,8 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** 7.6374
 **Réponse :** PRÉCISION : La question demande de recalculer la t-stat sur la période d'étude de l'article. La période d'étude est-elle la période 1964-2002 mentionnée dans le passage [1] ? /  / Réponse finale : 8.45
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** raisonnement
+**Commentaire :** Le modèle recopie la t-stat publiée (8,45) au lieu de la t-stat recalculée demandée. Piste : outil de calcul.
 
 ## M09 (multi)
 **Question :** Quel est le rendement moyen mensuel (en %) de la stratégie ShareIss1Y après sa publication ?
@@ -175,5 +175,5 @@ Causes possibles : recherche, outil, raisonnement, format, abstention. Les comme
 **Attendu :** PRÉCISION (options : Accruals, AbnormalAccruals, TotalAccruals, PctAcc)
 **Réponse :** Le rendement de la stratégie Accruals est de 0.87 % par mois [1]. /  / Réponse finale : 0.87 % par mois.
 **Outils appelés :** aucun
-**Cause :** à classer
-**Commentaire :** 
+**Cause :** abstention
+**Commentaire :** Plusieurs signaux d'accruals existent, mais le modèle prend le premier sans le signaler. Piste : signaler au modèle les signaux proches.

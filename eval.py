@@ -310,7 +310,8 @@ def column_name(level, variant):
 
 
 def write_results_table(summary):
-    """Une ligne par mesure, une colonne par niveau ou variante."""
+    """Une ligne par mesure, une colonne par niveau ou variante (la variante du niveau 2 après le niveau 2)."""
+    summary = sorted(summary, key=lambda s: (s["niveau"], s["variante"] == "controle"))
     lines = ["| Mesure | " + " | ".join(column_name(s["niveau"], s["variante"]) for s in summary) + " |",
              "|---|" + "---|" * len(summary)]
     for field, label, kind in TABLE_ROWS:

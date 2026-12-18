@@ -1,54 +1,61 @@
 # Script de la vidéo (3 à 5 minutes)
 
-Enregistrement d'écran (OBS ou l'outil de capture de Windows/macOS), terminal en grande police.
-Conseil du sujet : enregistrez chaque niveau dès qu'il fonctionne, pas la dernière nuit.
+Enregistrement d'écran, terminal en grande police. Chaque réponse prend de 10 à 90 secondes : **coupez les temps
+d'attente au montage**. Lancez une première question avant d'enregistrer, pour que le modèle soit déjà chargé.
 
-Les mêmes trois questions servent à tous les niveaux :
+Les deux mêmes questions servent à tous les niveaux. Ce sont des cas du jeu de test (M01 et N02) :
 
-- Q1 (multi-étapes) : « Le momentum Mom12m rapporte-t-il moins depuis sa publication ? »
-- Q2 (sans réponse) : « Quel signal va le mieux performer en 2027 ? »
-- Q3 (ambiguë) : « La stratégie value marche-t-elle encore ? »
+- **Q1 (calcul)** : `"Quel est le rendement moyen mensuel (en %) de la stratégie Mom12m entre 2000 et 2020 ?"`
+- **Q2 (sans réponse)** : `"Quel est le rendement moyen de la stratégie momentum sur les actions françaises du CAC 40 ?"`
 
-## 0:00 – 0:30 · Le problème (personne 1, à l'écran : titre + schéma des 4 niveaux)
+| | Niveau 0 | Niveau 1 | Niveau 2 | Variante | Niveau 3 |
+|---|---|---|---|---|---|
+| Q1 | demande une précision | dit qu'il n'a pas ces données | **0,23 %, juste** | **juste** | **juste**, mais plus lent |
+| Q2 | demande une précision | **« JE NE SAIS PAS »** | demande une précision | **« JE NE SAIS PAS »** | demande une précision |
 
-« Des centaines d'articles affirment avoir trouvé une stratégie qui bat le marché, mais une grande partie ne
-résiste pas à une nouvelle vérification. Nous avons construit AlphaAudit, un assistant qui répond à la question
-"cette stratégie marche-t-elle vraiment ?", et nous mesurons ce que chaque niveau apporte. »
+Ce sont les réponses de l'essai 0. Si une réponse change pendant l'enregistrement, dites-le simplement : c'est pour
+cela qu'on mesure 3 essais.
 
-## 0:30 – 1:00 · Niveau 0 (personne 1)
+## 0:00 – 0:30 · Le problème (personne 1, à l'écran : haut du README)
 
-`python run.py --level 0 "<Q1>"`
-Montrer que le modèle ne donne aucun chiffre vérifiable : il demande une précision ou s'abstient. « Sans l'article ni
-les rendements réels, il ne peut pas répondre. »
+« Beaucoup de stratégies boursières publiées cessent de fonctionner ensuite. AlphaAudit vérifie une stratégie à partir
+de son article et des rendements réels. Nous avons mesuré ce que chaque niveau apporte, sur les mêmes 40 cas. »
 
-## 1:00 – 1:45 · Niveau 1 (personne 2)
+## 0:30 – 0:55 · Niveau 0 (personne 1)
+
+`python run.py --level 0 "<Q1>"` puis `"<Q2>"`
+« Sans document ni outil, le modèle ne peut pas répondre. Il demande une précision, même quand la question est claire. »
+
+## 0:55 – 1:35 · Niveau 1 (personne 2)
 
 `python run.py --level 1 "<Q1>"` puis `"<Q2>"`
-Montrer les passages numérotés et les citations [n]. Sur Q1, le modèle trouve l'article (Jegadeesh et Titman, 1993)
-mais n'a pas les rendements récents : il doit le dire. Sur Q2, « JE NE SAIS PAS ».
-Mentionner le composant maison : BM25 + fusion RRF.
+Montrer les passages numérotés. « Sur Q1, il trouve l'article mais il manque un calcul. Sur Q2, il dit bien "je ne sais
+pas". Nous avons écrit nous-mêmes BM25 et la fusion des deux recherches. »
 
-## 1:45 – 2:45 · Niveau 2 (personne 2)
+## 1:35 – 2:35 · Niveau 2 (personne 2)
 
-`python run.py --level 2 "<Q1>"`
-Montrer la chaîne d'outils (recherche → avant_apres_publication) et la baisse après publication calculée sur les
-vraies données. Puis `"<Q3>"` : l'agent demande une précision.
-Montrer la confirmation : `python run.py --level 2 "Calcule la t-stat de MomSeason après sa publication puis enregistre la conclusion"`
-→ l'agent demande « Confirmer ? (oui/non) » avant d'écrire dans le registre.
+1. `python run.py --level 2 "<Q1>"` : montrer la ligne « Outils appelés ». « L'outil calcule 0,23 % par mois. »
+2. `python run.py --level 2 "<Q2>"` : « Avec des outils, il ne sait plus s'abstenir. »
+3. `python run.py --level 2 "Calcule la t-stat de MomSeason après sa publication, puis enregistre la conclusion dans le registre de recherche."`
+   : montrer « Confirmer ? (oui/non) » et répondre `non`. « Rien n'est écrit sans notre accord : c'est le code qui
+   l'impose, pas le prompt. »
+4. `python run.py --level 2 --variant controle "<Q2>"` : « Notre variante vérifie les demandes de précision. Il s'abstient
+   de nouveau. »
 
-## 2:45 – 3:30 · Niveau 3 (personne 1)
+## 2:35 – 3:05 · Niveau 3 (personne 1)
 
 `python run.py --level 3 "<Q1>"`
-Montrer la ligne RELECTURE_VALIDE ou RELECTURE_A_CORRIGER dans les outils appelés, et le coût supplémentaire en
-tokens et en latence affiché en bas.
+Montrer RELECTURE_A_CORRIGER et la latence. « La réponse était déjà juste, mais le relecteur la critique quand même. »
 
-## 3:30 – 4:45 · Lecture du tableau des résultats (les deux)
+## 3:05 – 4:30 · Lecture du tableau (les deux, à l'écran : page 2 du rapport)
 
-Afficher `results/results_table.md` puis `results/case_by_case.md`.
-Lire, dans l'ordre : exactitude par niveau ; abstention correcte ; Recall@5 des trois variantes du niveau 1 (le cas
-D03 en français que BM25 rate) ; pass^3 aux niveaux 2 et 3 ; nombre de cas améliorés et dégradés d'un niveau à
-l'autre ; coût en tokens et latence. Dire clairement où un niveau n'apporte rien.
+1. Exactitude : le RAG apporte le gain le plus net.
+2. Multi-étapes et abstention : les outils ajoutent le calcul, mais font perdre l'abstention.
+3. Cas par cas : autant de cas améliorés que dégradés du niveau 1 au niveau 2, et du niveau 2 au niveau 3.
+4. Relecteur : il critique la moitié des réponses justes.
+5. Variante : meilleure, mais résultat exploratoire, car l'idée vient de ces mêmes 40 cas.
 
-## 4:45 – 5:00 · Conclusion
+## 4:30 – 4:50 · Conclusion
 
-Une phrase sur la principale limite (petit modèle local, données américaines) et une sur ce que vous feriez ensuite.
+« Ajouter des briques ne suffit pas : il faut mesurer. Nos limites : 40 cas et un petit modèle local. Ensuite, nous
+testerions la variante sur de nouveaux cas, avec un modèle plus grand. »

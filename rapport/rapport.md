@@ -54,26 +54,17 @@ Le même LLM (Qwen2.5 7B, en local avec Ollama, sans GPU) et le même prompt sys
 
 - **La recherche n'est pas le point faible** : le Recall@5 est de {{N1.recall_at_5}}. BM25 seul fait au moins aussi bien que l'hybride en exactitude ; l'écart n'est pas significatif et nous gardons l'hybride, choisi avant de mesurer.
 
-VARIANTE_A_ECRIRE
+**Variante « controle » du niveau 2.** Les erreurs du niveau 2 ont une cause dominante : des demandes de précision inutiles. Nous avons donc ajouté un seul mécanisme : quand l'agent demande une précision, un appel séparé, qui ne voit pas sa réponse, classe la question (claire, sans réponse possible, vague). Dans les deux premiers cas, l'agent recommence une fois avec cette décision. L'exactitude passe de {{N2.exactitude}} à {{N2-controle.exactitude}}, les réponses chiffrées justes de {{N2.exactitude_chiffree}} à {{N2-controle.exactitude_chiffree}} et l'abstention correcte de {{N2.abstention_correcte}} à {{N2-controle.abstention_correcte}}, pour une latence presque égale. **Ce résultat est exploratoire** : l'idée vient des erreurs vues sur ces mêmes 40 cas, donc le score est sans doute optimiste, et l'écart n'est pas significatif au seuil de 5 %. Le niveau 2 d'origine reste notre résultat officiel ; ses trois objectifs ne sont pas atteints, et la variante ne les atteint pas non plus.
 
 {{objectifs}}
 
 ## 5. Analyse d'erreurs
 
-Les erreurs commentées une par une (7 ou 8 par niveau) sont dans `results/errors_level0.md` à `errors_level3.md`. Voici les principales.
+Erreurs commentées à l'essai 0. La réponse complète de chaque cas faux est dans `results/errors_level0.md` à `errors_level3.md`.
 
-| Niveau | Cas | Cause | Ce qui s'est passé |
-|---|---|---|---|
-| 0 | D04, D16, D18 | abstention | Le modèle refuse de répondre sans source, même pour un chiffre connu. |
-| 0 | M01, M08 | outil, raisonnement | Aucun calcul possible ; NOA devient « Non-Overlapping Anomalies ». |
-| 1 | D01, D06 | format | Réponse finale juste, mais précédée d'une « PRÉCISION » inutile. |
-| 1 | D03, D10, D12 | raisonnement | La bonne fiche est retrouvée mais mal lue (« JF » n'est pas reconnu). |
-| 2 | M02, M05, M06 | outil | L'agent demande une période déjà donnée, ou dit un signal inconnu, sans appeler l'outil. |
-| 2 | N04, A02 | abstention | Avoir des outils pousse à agir : l'agent ne s'abstient plus et ne voit plus l'ambiguïté. |
-| 3 | M07, D14 | raisonnement, format | Le calcul était juste ; après la critique, l'agent doute de son propre chiffre. |
-| 3 | D15, M05 | raisonnement, outil | Le relecteur voit un problème, mais la révision répète l'erreur. |
+{{erreurs}}
 
-**La cause commune** est la règle « PRÉCISION » du prompt : un modèle de 7 milliards de paramètres l'applique beaucoup trop souvent. Nous n'avons pas modifié ce prompt, pour ne pas l'ajuster au jeu de test.
+**La cause commune** est la règle « PRÉCISION » du prompt : un modèle de 7 milliards de paramètres l'applique beaucoup trop souvent. Nous n'avons pas modifié ce prompt, pour ne pas l'ajuster au jeu de test. Même dans la variante, l'agent redemande parfois une précision après avoir appris que la question est claire (D13, M06).
 
 ## 6. Limites
 
@@ -82,7 +73,12 @@ Les erreurs commentées une par une (7 ou 8 par niveau) sont dans `results/error
 - **Notation automatique stricte** : une bonne réponse précédée de « PRÉCISION » est comptée fausse.
 - **Notation corrigée en cours de route** : quand une réponse contient « PRÉCISION » et « JE NE SAIS PAS », le premier décide. Cette règle date du 18 décembre, après lecture de quelques réponses ; toutes ont été renotées avec elle, et 3 notes du niveau 0 ont changé.
 - **Fidélité ≠ justesse** : elle vérifie que les chiffres viennent des preuves, pas qu'ils répondent à la question.
+- **Variante perfectible** : comme l'agent recommence, il peut redemander une confirmation déjà refusée (M10). Rien n'est écrit sans accord.
+
+**Conclusion.** Sur ce jeu de test, le RAG apporte le gain le plus net. Les outils rendent possibles les calculs, mais il faut apprendre à l'agent quand répondre, s'abstenir ou demander. Prochaine étape : tester la variante sur de nouveaux cas, puis avec un modèle plus grand.
 
 ## 7. Usage des assistants IA
 
 Claude (Anthropic) a été utilisé pour écrire une grande partie du projet : le code et ses tests, le jeu de test, la mise au point des consignes de l'agent, l'analyse des erreurs et la rédaction de ce rapport. Les mesures viennent de Qwen2.5 7B, en local, et tous les chiffres de résultat sont recalculés par `eval.py`.
+
+**Références.** Chen et Zimmermann (2022), *Critical Finance Review* 11(2). McLean et Pontiff (2016), *Journal of Finance* 71(1).

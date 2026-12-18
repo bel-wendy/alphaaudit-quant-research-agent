@@ -7,6 +7,8 @@ p, ul, ol { margin: 0 0 4.5pt; text-align: left; }
 ul, ol { padding-left: 14pt; }
 li { margin-bottom: 1.5pt; }
 table { border-collapse: collapse; width: 100%; margin: 4pt 0 6pt; font-size: 8.6pt; break-inside: avoid; }
+table:last-of-type { break-inside: auto; }  /* le tableau des erreurs dépasse une page */
+tr { break-inside: avoid; }
 th { background: #1d3a5f; color: #fff; text-align: left; }
 th, td { padding: 2pt 5pt; border-bottom: 0.5pt solid #d5dde5; vertical-align: top; }
 code { font: 8.6pt Consolas, monospace; }

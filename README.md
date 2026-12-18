@@ -3,6 +3,29 @@
 Un agent de recherche quantitative qui vérifie si une anomalie de marché publiée tient encore.
 Projet du cours IA générative (Data&IA, Dr Issam Falih), parcours Texte.
 
+**Le problème.** Beaucoup de stratégies boursières publiées cessent de fonctionner ensuite. AlphaAudit retrouve
+l'article, refait le calcul sur les rendements réels, et dit « je ne sais pas » quand les données manquent.
+
+**Les résultats** (40 cas de test, Qwen2.5 7B en local, sans GPU) :
+
+<!-- RESULTATS -->
+| | LLM seul | RAG | Agent | Agent, variante | Relecteur |
+|---|---|---|---|---|---|
+| Exactitude | 22 % | 45 % | 45 % | 57 % | 43 % |
+| Questions de calcul, multi-étapes | 0 % | 0 % | 40 % | 53 % | 37 % |
+| Abstention correcte | 80 % | 80 % | 0 % | 60 % | 20 % |
+| Secondes par question | 10 | 21 | 36 | 37 | 82 |
+<!-- /RESULTATS -->
+
+Le RAG apporte le gain le plus net. Les outils permettent les calculs, mais l'agent ne sait plus s'abstenir ; la variante
+« controle » corrige une partie de ce défaut (résultat exploratoire, p = 0,07). Le relecteur n'apporte rien.
+Détails : [rapport/rapport.pdf](rapport/rapport.pdf).
+
+**Essayer en une commande** (après l'installation) :
+`python run.py --level 2 --variant controle "Le momentum Mom12m rapporte-t-il moins depuis sa publication ?"`
+
+## Les quatre niveaux
+
 Le même LLM est mesuré à quatre niveaux, avec le même protocole :
 
 | Niveau | Ce qui change | Fichier |
@@ -67,6 +90,8 @@ python run.py --level 2 "Le momentum Mom12m rapporte-t-il moins depuis sa public
 python eval.py --levels 0 1 2 3                  # run complet
 python eval.py --levels 1 --variant bm25         # variantes du niveau 1 (un changement à la fois)
 python eval.py --levels 1 --variant dense
+python eval.py --levels 2 --variant controle     # variante du niveau 2
+python eval.py --regrade                         # renote les réponses enregistrées, sans rappeler le LLM
 python eval.py --report-only                     # régénère tableaux et analyses depuis results/results.csv
 ```
 
@@ -76,7 +101,7 @@ recalcule à partir des données (`grading.ground_truth`), avec une tolérance d
 
 Par défaut, les niveaux 0 et 1 font 1 essai et les niveaux 2 et 3 en font 3 (pour pass^3). Chaque essai écrit une
 ligne dans `results/results.csv` avec sa graine et sa date. Fichiers produits : `summary.csv`, `results_table.md`,
-`case_by_case.md`, `objectifs.md`, `errors_level<N>.md`. Le rapport PDF se reconstruit avec
+`case_by_case.md`, `objectifs.md`, `relecteur.md`, `errors_level<N>.md`. Le rapport PDF se reconstruit avec
 `python scripts/build_report.py`, qui insère les chiffres de ces fichiers dans `rapport/rapport.md`.
 
 Commencez par `--cases D01,M01,N01,A01` pour vérifier que tout tourne : ces essais partiels vont dans
@@ -91,8 +116,16 @@ Commencez par `--cases D01,M01,N01,A01` pour vérifier que tout tourne : ces ess
 | Citations correctes | 1 à 3 | au moins une citation [n] renvoie à un document attendu |
 | Fidélité | 1 à 3 | part des chiffres de la réponse présents, à l'arrondi près, dans les passages ou les résultats d'outils |
 | Abstention correcte | 0 à 3 | « JE NE SAIS PAS » sur les 5 cas sans réponse ; fausses abstentions sur les cas avec réponse |
+| Précisions inutiles | 0 à 3 | « PRÉCISION : » alors que la question a une réponse |
 | pass^3 | 2 et 3 | part des cas réussis aux 3 essais |
 | Tokens, latence, coût | 0 à 3 | compteurs du client LLM |
+
+## Choix et limites
+
+- **Recherche hybride plutôt que dense seule** : BM25 repère les acronymes exacts (Mom12m), les embeddings les paraphrases.
+- **Modèle local plutôt qu'API** : gratuit et reproductible, mais plus lent et moins à l'aise avec les outils.
+- **Confirmation dans le code plutôt que dans le prompt** : le LLM ne peut pas écrire dans le registre sans accord.
+- **Limites** : 40 cas seulement, un seul petit modèle, actions américaines uniquement, notation automatique stricte.
 
 ## Tests
 
