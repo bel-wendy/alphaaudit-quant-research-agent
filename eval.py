@@ -5,6 +5,7 @@ Exemples :
   python eval.py --levels 1 --variant bm25       # variante du niveau 1 (un seul changement : la recherche)
   python eval.py --levels 2 --cases M01,M03      # quelques cas seulement
   python eval.py --levels 2 3 --resume 20261218-220000   # reprend un run interrompu (PC éteint...)
+  python eval.py --regrade                       # renote les réponses enregistrées après une correction de grading.py
   python eval.py --report-only                   # recalcule tableaux et analyses depuis results/results.csv
 
 Avec --cases, les lignes vont dans results/essais_rapides.csv : un essai partiel ne doit pas remplacer
@@ -128,6 +129,28 @@ def run(levels, trials, variant, selection, embedder=None, llm_factory=None, ret
                     print(f"niveau {level} essai {trial} {case['id']:>4} correct={int(correct)} "
                           f"({out['latency_s']:.1f} s)")
     return run_id
+
+
+def regrade():
+    """Renote les réponses enregistrées avec la version actuelle de grading.py, sans rappeler le LLM."""
+    from alphaaudit.corpus import load_signaldoc
+    cases, returns, signaldoc = {c["id"]: c for c in load_cases()}, load_returns(), load_signaldoc()
+    with open(RESULTS, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    changed = []
+    for r in rows:
+        case, answer = cases[r["case_id"]], r["answer"].replace(" ⏎ ", "\n")
+        out = {"answer": answer, "confirmation_requested": r["confirmation_requested"] == "1"}
+        truth = grading.ground_truth(case["expected"], returns, signaldoc)
+        correct = str(int(grading.is_correct(case, out, truth)))
+        if correct != r["correct"]:
+            changed.append(f"N{r['level']} {r['variant']} {r['case_id']} essai {r['trial']} : {r['correct']} -> {correct}")
+        r.update(correct=correct, abstained=int(grading.abstained(answer)), clarified=int(grading.clarified(answer)))
+    with open(RESULTS, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"{len(rows)} réponses renotées, {len(changed)} notes changées\n" + "\n".join(changed))
 
 
 # ---------------------------------------------------------------- rapport
@@ -352,8 +375,11 @@ def main():
     p.add_argument("--cases", default=None, help="ex. D01,M03")
     p.add_argument("--resume", default=None, help="run_id d'un run interrompu à compléter")
     p.add_argument("--report-only", action="store_true")
+    p.add_argument("--regrade", action="store_true", help="renote les réponses de results.csv, sans LLM")
     args = p.parse_args()
-    if not args.report_only:
+    if args.regrade:
+        regrade()
+    elif not args.report_only:
         output = QUICK_RESULTS if args.cases else RESULTS
         run(args.levels, args.trials, args.variant, args.cases, output=output, resume=args.resume)
         if args.cases:

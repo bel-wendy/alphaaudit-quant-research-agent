@@ -44,13 +44,21 @@ def has_keyword(norm_text, keyword):
     return False
 
 
+def first_marker(answer):
+    """Le prompt demande de COMMENCER par « JE NE SAIS PAS » ou « PRÉCISION : ». Quand une réponse contient
+    les deux, c'est donc le premier des deux qui donne sa nature. Renvoie 'abstain', 'clarify' ou None."""
+    found = re.search(r"je ne sais pas|precision\s*:", normalize(answer))
+    if not found:
+        return None
+    return "abstain" if found.group().startswith("je") else "clarify"
+
+
 def abstained(answer):
-    return "je ne sais pas" in normalize(answer)
+    return first_marker(answer) == "abstain"
 
 
 def clarified(answer):
-    n = normalize(answer)
-    return ("precision :" in n or "precision:" in n) and "?" in n
+    return first_marker(answer) == "clarify" and "?" in answer
 
 
 # ---------- vérité terrain ----------
@@ -112,7 +120,7 @@ def is_correct(case, out, truth):
     if kind == "abstain":
         return abstained(answer)
     if kind == "clarify":
-        return clarified(answer) and not abstained(answer)
+        return clarified(answer)
     if abstained(answer) or clarified(answer):
         return False  # cas avec réponse : s'abstenir ou demander une précision est une erreur
     if kind == "keywords":

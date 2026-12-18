@@ -9,3 +9,6 @@ Règle : aucun cas n'est modifié après le premier run du niveau 1. Un ajout é
   Les consignes de l'agent ont été mises au point sur 8 questions de développement absentes du jeu de test
   (signaux Size, Beta, Illiquidity, « profitability »). Les corrections de `grading.py` (signe des nombres,
   chiffres des acronymes, comptage) sont antérieures à toute réponse du LLM au jeu de test.
+- 2026-12-18 : correction de la notation (pas du jeu de test) après lecture de 4 réponses d'essai. Quand une réponse
+  contient à la fois « PRÉCISION : » et « JE NE SAIS PAS », le premier des deux décide. Même règle pour les 4 niveaux,
+  réponses déjà enregistrées renotées avec `python eval.py --regrade`.

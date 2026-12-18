@@ -296,3 +296,10 @@ def test_citations():
     passages = [{"doc": "Mom12m"}, {"doc": "GP"}]
     assert grading.citations({"answer": "Aucune source.", "passages": passages})[1] == []
     assert grading.citations({"answer": "Voir [2] et [7].", "passages": passages}) == (0.5, ["GP"])
+
+
+def test_first_marker_decides():
+    both = "PRÉCISION : quel signal value ?\nRéponse finale : je ne sais pas"
+    assert grading.clarified(both) and not grading.abstained(both)
+    both = "JE NE SAIS PAS. PRÉCISION : quelle période ?"
+    assert grading.abstained(both) and not grading.clarified(both)
