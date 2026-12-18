@@ -322,3 +322,37 @@ def test_llm_retries_after_connection_error(monkeypatch):
     llm = LLM(client=client, model="fake")
     assert llm.chat([{"role": "user", "content": "x"}]).content == "ok"
     assert len(calls) == 2 and llm.calls == 1
+
+
+class UnsureClient(FakeClient):
+    """Demande une précision, sauf si la consigne dit que la question a été vérifiée."""
+
+    def __init__(self, letter):
+        super().__init__()
+        self.letter = letter
+
+    def create(self, messages, tools=None, **kw):
+        if messages[0]["content"].startswith("Tu tries"):
+            return _resp(self.letter)
+        user = messages[-1]["content"]
+        if "elle est claire" in user:
+            return _resp("Réponse finale : 1993")
+        if "ne permettent pas" in user:
+            return _resp("JE NE SAIS PAS : marché non couvert.")
+        return _resp("PRÉCISION : quelle période ?")
+
+
+@pytest.mark.parametrize("check, letter, expected_marker, calls", [
+    (False, "A", "clarify", 1),    # niveau 2 d'origine : aucun contrôle
+    (True, "A", None, 3),          # question claire : l'agent répond
+    (True, "B", "abstain", 3),     # sans réponse possible : il s'abstient
+    (True, "C", "clarify", 2),     # question vague : la précision est gardée
+    (True, "?", "clarify", 2),     # tri illisible : on ne change rien
+])
+def test_clarification_check(corpus, returns, signaldoc, tmp_path, check, letter, expected_marker, calls):
+    app = _app(corpus, returns, signaldoc, tmp_path)
+    app.llm = LLM(client=UnsureClient(letter), model="fake")
+    app.check_clarification = check
+    out = app.ask("Question ?", 2)
+    assert grading.first_marker(out["answer"]) == expected_marker
+    assert out["llm_calls"] == calls

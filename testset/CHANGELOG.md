@@ -12,3 +12,7 @@ Règle : aucun cas n'est modifié après le premier run du niveau 1. Un ajout é
 - 2026-12-18 : correction de la notation (pas du jeu de test) après lecture de 4 réponses d'essai. Quand une réponse
   contient à la fois « PRÉCISION : » et « JE NE SAIS PAS », le premier des deux décide. Même règle pour les 4 niveaux,
   réponses déjà enregistrées renotées avec `python eval.py --regrade`.
+- 2026-12-18 (après les runs des niveaux 0 à 3) : ajout d'une variante « controle » du niveau 2, sans toucher au jeu de
+  test. Son idée vient des erreurs observées sur ces 40 cas (demandes de précision inutiles) : son score est donc
+  exploratoire et sans doute un peu optimiste. Ses consignes ont été mises au point sur des questions de développement
+  absentes du jeu de test (signaux Size, Beta, Illiquidity, TwitterMood, « profitability »...), et figées avant la mesure.

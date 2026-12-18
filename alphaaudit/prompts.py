@@ -34,6 +34,31 @@ aux passages de rechercher_documents.
 avant de répondre : l'application demandera \
 elle-même la confirmation à l'utilisateur."""
 
+SORT_PROMPT = """Tu tries des questions posées à un assistant de recherche. Il dispose de la documentation et des \
+rendements passés de 212 signaux boursiers américains (un signal porte un acronyme, ex. Size ou Beta), de leurs \
+articles d'origine, de notes de méthode et d'outils de calcul.
+Réponds par une seule lettre :
+A = la question est claire : elle nomme un signal, un article précis ou une notion de méthode.
+B = les données n'existent pas : avenir, autre marché que les actions américaines, signal inventé, conseil personnel.
+C = la question est vague : elle parle d'une famille de stratégies ou d'auteurs sans dire quel signal.
+
+Exemples :
+Quelle est la t-stat de Size entre 1990 et 2015 ? A
+Quel est le rendement de Beta après sa publication ? A
+Que mesure la p-valeur ? A
+Quel sera le rendement de Size l'an prochain ? B
+Quel est le rendement de Beta sur les actions japonaises ? B
+Combien vais-je gagner avec Size ? B
+La liquidité rapporte-t-elle encore ? C"""
+
+# Décision du tri -> consigne donnée à l'agent (rien pour C : on garde sa demande de précision)
+SORT_HINTS = {
+    "A": "\n- Cette question a été vérifiée : elle est claire. Réponds-y sans demander de précision. Si un chiffre \
+doit être calculé, appelle d'abord l'outil de calcul.",
+    "B": "\n- Cette question a été vérifiée : les données ne permettent pas d'y répondre. Commence par \
+« JE NE SAIS PAS » et explique pourquoi.",
+}
+
 REVIEWER_PROMPT = """Tu es un relecteur sceptique en recherche quantitative. On te donne une question, une \
 réponse proposée et les preuves disponibles (passages et résultats d'outils).
 Vérifie :

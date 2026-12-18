@@ -3,6 +3,7 @@
 Exemples :
   python eval.py --levels 0 1 2 3                # run complet (1 essai aux niveaux 0-1, 3 essais aux niveaux 2-3)
   python eval.py --levels 1 --variant bm25       # variante du niveau 1 (un seul changement : la recherche)
+  python eval.py --levels 2 --variant controle   # variante du niveau 2 (un seul changement : un contrôle)
   python eval.py --levels 2 --cases M01,M03      # quelques cas seulement
   python eval.py --levels 2 3 --resume 20261218-220000   # reprend un run interrompu (PC éteint...)
   python eval.py --regrade                       # renote les réponses enregistrées après une correction de grading.py
@@ -331,6 +332,8 @@ def report():
     variants = {s["variante"] for s in summary if s["niveau"] == 1}
     pairs += [(f"niveau 1 : {v} → hybrid", (1, v), (1, "hybrid"))
               for v in ("bm25", "dense") if {v, "hybrid"} <= variants]
+    if {(2, "hybrid"), (2, "controle")} <= {(s["niveau"], s["variante"]) for s in summary}:
+        pairs.append(("niveau 2 : hybrid → controle", (2, "hybrid"), (2, "controle")))
     cbc = ["| Passage | Améliorés | Dégradés | Inchangés | p (test du signe) |", "|---|---|---|---|---|"]
     detail = []
     for name, a, b in pairs:
@@ -373,12 +376,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--levels", type=int, nargs="+", default=[0, 1, 2, 3])
     p.add_argument("--trials", type=int, default=None, help="force le nombre d'essais pour tous les niveaux")
-    p.add_argument("--variant", default="hybrid", choices=["bm25", "dense", "hybrid"])
+    p.add_argument("--variant", default="hybrid", choices=["bm25", "dense", "hybrid", "controle"])
     p.add_argument("--cases", default=None, help="ex. D01,M03")
     p.add_argument("--resume", default=None, help="run_id d'un run interrompu à compléter")
     p.add_argument("--report-only", action="store_true")
     p.add_argument("--regrade", action="store_true", help="renote les réponses de results.csv, sans LLM")
     args = p.parse_args()
+    if args.variant == "controle" and args.levels != [2]:
+        p.error("la variante « controle » ne concerne que le niveau 2 : ajoutez --levels 2")
     if args.regrade:
         regrade()
     elif not args.report_only:

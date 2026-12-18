@@ -4,11 +4,14 @@ Niveau 0 : LLM seul.
 Niveau 1 : RAG (passages numérotés + citations).
 Niveau 2 : agent outillé. Il part des passages du niveau 1, puis peut relancer une recherche, calculer
            et écrire dans le registre (avec confirmation).
+           Variante « controle » : quand l'agent demande une précision, un appel séparé vérifie
+           qu'elle est utile ; sinon l'agent recommence une seule fois.
 Niveau 3 : niveau 2 + relecteur sceptique (multi-agents), une seule révision au plus.
 """
 from .agent import deny, run_agent
+from .grading import first_marker
 from .prompts import (AGENT_HINT, LEVEL1_TEMPLATE, REVIEW_TEMPLATE, REVIEWER_PROMPT,
-                      REVISION_TEMPLATE, SYSTEM_PROMPT)
+                      REVISION_TEMPLATE, SORT_HINTS, SORT_PROMPT, SYSTEM_PROMPT)
 
 
 def format_passages(passages):
@@ -16,10 +19,11 @@ def format_passages(passages):
 
 
 class AlphaAudit:
-    def __init__(self, llm, retriever=None, toolbox=None):
+    def __init__(self, llm, retriever=None, toolbox=None, check_clarification=False):
         self.llm = llm
         self.retriever = retriever
         self.toolbox = toolbox
+        self.check_clarification = check_clarification  # variante « controle » du niveau 2
 
     def ask(self, question, level, confirm=deny):
         self.llm.reset_counters()
@@ -49,6 +53,10 @@ class AlphaAudit:
             trace.insert(0, {"outil": "rechercher_documents", "arguments": {"requete": question},
                              "resultat": passages})
 
+            if self.check_clarification and first_marker(answer) == "clarify":
+                answer, more = self._check(question, answer, messages, confirm)
+                trace += more
+
             if level == 3:
                 answer, more = self._review(question, answer, messages, confirm)
                 trace += more
@@ -66,6 +74,21 @@ class AlphaAudit:
         out.update(tokens_in=self.llm.tokens_in, tokens_out=self.llm.tokens_out,
                    latency_s=round(self.llm.latency, 3), llm_calls=self.llm.calls, cost=self.llm.cost())
         return out
+
+    def _check(self, question, answer, messages, confirm):
+        """L'agent demande une précision : un appel séparé, qui ne voit pas sa réponse, trie la question.
+        A (claire) ou B (sans réponse possible) : l'agent recommence une fois avec cette décision.
+        C (vague) : sa demande de précision est gardée."""
+        sort = self.llm.chat([{"role": "system", "content": SORT_PROMPT},
+                              {"role": "user", "content": question}]).content or ""
+        letter = sort.strip(" *\n").upper()[:1]
+        step = {"outil": f"CONTROLE_{letter}", "arguments": {}, "resultat": answer}
+        if letter not in SORT_HINTS:
+            return answer, [step]
+        # On repart des deux premiers messages : en relisant sa réponse, le modèle a tendance à la répéter.
+        retry = [messages[0], {"role": "user", "content": messages[1]["content"] + SORT_HINTS[letter]}]
+        new_answer, trace = run_agent(self.llm, self.toolbox, retry, confirm)
+        return new_answer, [step] + trace
 
     def _review(self, question, answer, messages, confirm):
         """Le relecteur lit la réponse et les preuves ; si besoin, l'agent révise une fois."""
