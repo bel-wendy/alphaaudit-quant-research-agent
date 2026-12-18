@@ -303,3 +303,22 @@ def test_first_marker_decides():
     assert grading.clarified(both) and not grading.abstained(both)
     both = "JE NE SAIS PAS. PRÉCISION : quelle période ?"
     assert grading.abstained(both) and not grading.clarified(both)
+
+
+def test_llm_retries_after_connection_error(monkeypatch):
+    class APIConnectionError(Exception):
+        pass
+
+    client, calls = FakeClient(), []
+
+    def flaky(**kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise APIConnectionError()
+        return _resp("ok")
+
+    client.chat.completions.create = flaky
+    monkeypatch.setattr("alphaaudit.llm.RETRY_WAIT_S", 0)
+    llm = LLM(client=client, model="fake")
+    assert llm.chat([{"role": "user", "content": "x"}]).content == "ok"
+    assert len(calls) == 2 and llm.calls == 1
