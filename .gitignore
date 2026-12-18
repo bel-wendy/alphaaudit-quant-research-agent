@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+data/returns_ls.csv
+data/embeddings_*.npy
+results/registre_conclusions.csv
+.venv/
+data/PredictorPortsFull.parquet
+results/essais_rapides.csv
+data/*.parquet
+.vscode/
+rapport/rapport.html

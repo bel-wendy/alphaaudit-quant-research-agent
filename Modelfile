@@ -1,0 +1,5 @@
+# Qwen2.5 7B avec un contexte de 8 192 tokens.
+# Ollama tronque par défaut à 4 096 tokens, sans prévenir : l'agent perdrait le début de la conversation.
+# Création :  ollama create alphaaudit-qwen2.5-7b -f Modelfile
+FROM qwen2.5:7b
+PARAMETER num_ctx 8192

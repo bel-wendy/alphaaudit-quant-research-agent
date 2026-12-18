@@ -1,0 +1,10 @@
+# Versions exactes utilisées pour les résultats du rapport (Python 3.13)
+openai==3.73.0
+pandas==3.1.2
+numpy==2.5.5
+pyarrow==26.0.1
+requests==2.34.2
+sentence-transformers==6.3.0
+torch==2.16.0
+pytest==9.2.0
+markdown==3.10
