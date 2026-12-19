@@ -34,9 +34,15 @@ Le même LLM (Qwen2.5 7B, en local avec Ollama, sans GPU) et le même prompt sys
 - **Essais** : 1 essai aux niveaux 0 et 1, 3 essais aux niveaux 2 et 3 (graines 42, 43, 44, température 0,2). Chaque essai est une ligne de `results.csv`, avec sa graine et sa date.
 - **Un changement à la fois** : les trois variantes du niveau 1 ne diffèrent que par la recherche.
 - **Confirmation** : elle est toujours refusée pendant l'évaluation ; le cas M10 vérifie qu'elle a été demandée.
+- **Recall@5** : mesuré par document (un signal ou une note), pas par passage ; chaque signal a deux passages, et en retrouver un suffit.
 - **Fidélité** : part des chiffres de la réponse retrouvés, à l'arrondi près, dans les passages, les résultats d'outils ou la question.
 
 ## 4. Résultats
+
+- **Le RAG est le seul gain net** : l'exactitude passe de {{N0.exactitude}} à {{N1.exactitude}}. Le niveau 0 n'invente presque rien, car le prompt l'autorise à s'abstenir : il refuse ou demande une précision.
+- **Les outils ouvrent les questions de calcul, mais coûtent l'abstention.** Les cas multi-étapes passent de {{N1.exactitude_multi}} à {{N2.exactitude_multi}}, et l'abstention correcte tombe de {{N1.abstention_correcte}} à {{N2.abstention_correcte}}. Au total, l'exactitude reste à {{N2.exactitude}}.
+- **La recherche n'est pas le point faible** : le Recall@5 est de {{N1.recall_at_5}}. BM25 seul fait au moins aussi bien que l'hybride en exactitude ; l'écart n'est pas significatif et nous gardons l'hybride, choisi avant de mesurer.
+- **Les citations manquent plus qu'elles ne sont fausses.** {{N1.sans_citation}} des réponses du niveau 1 et {{N2.sans_citation}} de celles du niveau 2 ne citent rien ; ce sont surtout des abstentions et des demandes de précision ({{N1.sans_citation_refus}} et {{N2.sans_citation_refus}} d'entre elles). Parmi les réponses qui citent, {{N1.citations_correctes_si_citees}} puis {{N2.citations_correctes_si_citees}} renvoient à un document attendu.
 
 {{results_table}}
 
@@ -46,13 +52,9 @@ Le même LLM (Qwen2.5 7B, en local avec Ollama, sans GPU) et le même prompt sys
 
 *Un cas est réussi s'il l'est à au moins la moitié des essais. p : probabilité d'un écart au moins aussi grand si les deux systèmes se valaient.*
 
-- **Le RAG est le seul gain net** : l'exactitude passe de {{N0.exactitude}} à {{N1.exactitude}}. Le niveau 0 n'invente presque rien, car le prompt l'autorise à s'abstenir : il refuse ou demande une précision.
-- **Les outils ouvrent les questions de calcul, mais coûtent l'abstention.** Les cas multi-étapes passent de {{N1.exactitude_multi}} à {{N2.exactitude_multi}}, et l'abstention correcte tombe de {{N1.abstention_correcte}} à {{N2.abstention_correcte}}. Au total, l'exactitude reste à {{N2.exactitude}}.
 - **Le relecteur n'apporte rien** : exactitude de {{N3.exactitude}} et pass^3 de {{N3.pass_hat_3}} (contre {{N2.pass_hat_3}}), pour deux fois plus de tokens. Il critique souvent des réponses justes :
 
 {{relecteur}}
-
-- **La recherche n'est pas le point faible** : le Recall@5 est de {{N1.recall_at_5}}. BM25 seul fait au moins aussi bien que l'hybride en exactitude ; l'écart n'est pas significatif et nous gardons l'hybride, choisi avant de mesurer.
 
 **Variante « controle » du niveau 2.** Les erreurs du niveau 2 ont une cause dominante : des demandes de précision inutiles. Nous avons donc ajouté un seul mécanisme : quand l'agent demande une précision, un appel séparé, qui ne voit pas sa réponse, classe la question (claire, sans réponse possible, vague). Dans les deux premiers cas, l'agent recommence une fois avec cette décision. L'exactitude passe de {{N2.exactitude}} à {{N2-controle.exactitude}}, les réponses chiffrées justes de {{N2.exactitude_chiffree}} à {{N2-controle.exactitude_chiffree}} et l'abstention correcte de {{N2.abstention_correcte}} à {{N2-controle.abstention_correcte}}, pour une latence presque égale. **Ce résultat est exploratoire** : l'idée vient des erreurs vues sur ces mêmes 40 cas, donc le score est sans doute optimiste, et l'écart n'est pas significatif au seuil de 5 %. Le niveau 2 d'origine reste notre résultat officiel ; ses trois objectifs ne sont pas atteints, et la variante ne les atteint pas non plus.
 
@@ -79,6 +81,6 @@ Erreurs commentées à l'essai 0. La réponse complète de chaque cas faux est d
 
 ## 7. Usage des assistants IA
 
-Nous avons travaillé avec Claude (Anthropic), qui a écrit une grande partie du code et des textes. Son aide a surtout compté sur les points les plus difficiles : la boucle d'agent et la confirmation avant écriture (`agent.py`, `tools.py`), la recherche hybride BM25 et RRF (`bm25.py`, `retrieval.py`), les statistiques et la correction de Holm (`finance.py`), la notation automatique et pass^3 (`grading.py`, `eval.py`), et la variante du niveau 2 (`pipeline.py`). Il a aussi servi pour les tests, le jeu de test, l'analyse des erreurs et la rédaction de ce rapport. Les mesures viennent de Qwen2.5 7B, en local, et tous les chiffres de résultat sont recalculés par `eval.py`.
+Nous avons choisi le thème, validé l'ajout de la variante, relu le rapport et enregistré la vidéo. Nous avons travaillé avec Claude (Anthropic), qui a écrit une grande partie du code et des textes. Son aide a surtout compté sur les points les plus difficiles : la boucle d'agent et la confirmation avant écriture (`agent.py`, `tools.py`), la recherche hybride BM25 et RRF (`bm25.py`, `retrieval.py`), les statistiques et la correction de Holm (`finance.py`), la notation automatique et pass^3 (`grading.py`, `eval.py`), et la variante du niveau 2 (`pipeline.py`). Il a aussi servi pour les tests, le jeu de test, l'analyse des erreurs et la rédaction de ce rapport. Les mesures viennent de Qwen2.5 7B, en local, et tous les chiffres de résultat sont recalculés par `eval.py`.
 
 **Références.** Chen et Zimmermann (2022), *Critical Finance Review* 11(2). McLean et Pontiff (2016), *Journal of Finance* 71(1).

@@ -8,8 +8,9 @@
 | – précision demandée, ambigus (5) | 80 % | 100 % | 100 % | 80 % | 80 % | 67 % | 73 % |
 | Fausses abstentions (30 cas avec réponse) | 20 % | 7 % | 30 % | 7 % | 0 % | 8 % | 16 % |
 | Précisions inutiles (30 cas avec réponse) | 73 % | 27 % | 13 % | 37 % | 43 % | 27 % | 32 % |
-| Recall@5 des passages | – | 97 % | 70 % | 98 % | 98 % | 98 % | 98 % |
+| Recall@5 (par document) | – | 97 % | 70 % | 98 % | 98 % | 98 % | 98 % |
 | Citations correctes | – | 50 % | 40 % | 53 % | 40 % | 40 % | 41 % |
+| – parmi les réponses qui citent | – | 83 % | 100 % | 89 % | 77 % | 73 % | 77 % |
 | Fidélité des chiffres | – | 100 % | 100 % | 100 % | 97 % | 100 % | 98 % |
 | pass^3 (réussi aux 3 essais) | – | – | – | – | 42 % | 48 % | 30 % |
 | Tokens par demande | 378 | 952 | 1070 | 1011 | 2462 | 3758 | 5407 |

@@ -112,8 +112,8 @@ Commencez par `--cases D01,M01,N01,A01` pour vérifier que tout tourne : ces ess
 | Mesure | Niveaux | Calcul |
 |---|---|---|
 | Exactitude | 0 à 3 | mots-clés (cas doc), valeur à ±5 % sur la ligne « Réponse finale » (cas chiffrés), abstention ou précision attendue |
-| Recall@5 des passages | 1 à 3 | part des documents attendus retrouvés dans les 5 premiers passages de chaque recherche |
-| Citations correctes | 1 à 3 | au moins une citation [n] renvoie à un document attendu |
+| Recall@5 (par document) | 1 à 3 | un document = un signal (2 passages) ou une note ; part des documents attendus retrouvés dans les 5 premiers passages de chaque recherche |
+| Citations correctes | 1 à 3 | au moins une citation [n] renvoie à un document attendu ; calculé aussi sur les seules réponses qui citent |
 | Fidélité | 1 à 3 | part des chiffres de la réponse présents, à l'arrondi près, dans les passages ou les résultats d'outils |
 | Abstention correcte | 0 à 3 | « JE NE SAIS PAS » sur les 5 cas sans réponse ; fausses abstentions sur les cas avec réponse |
 | Précisions inutiles | 0 à 3 | « PRÉCISION : » alors que la question a une réponse |

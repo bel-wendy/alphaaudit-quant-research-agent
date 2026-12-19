@@ -356,3 +356,15 @@ def test_clarification_check(corpus, returns, signaldoc, tmp_path, check, letter
     out = app.ask("Question ?", 2)
     assert grading.first_marker(out["answer"]) == expected_marker
     assert out["llm_calls"] == calls
+
+
+def test_citation_summary_separates_silent_and_wrong():
+    import eval as ev
+    base = dict.fromkeys(ev.FIELDS, "0") | {"level": "1", "variant": "hybrid", "case_type": "doc"}
+    rows = [base | {"case_id": "D01", "citation_valid": "1.0", "citation_ok": "1"},
+            base | {"case_id": "D02", "citation_valid": "1.0", "citation_ok": "0"},
+            base | {"case_id": "D03", "citation_valid": "nan", "citation_ok": "0", "abstained": "1"},
+            base | {"case_id": "D04", "citation_valid": "nan", "citation_ok": "0"},
+            base | {"case_id": "N01", "citation_valid": "nan", "citation_ok": "", "case_type": "noanswer"}]
+    s = ev.summarize(rows)[0]
+    assert (s["sans_citation"], s["sans_citation_refus"], s["citations_correctes_si_citees"]) == (0.5, 0.5, 0.5)

@@ -183,6 +183,10 @@ def summarize(rows):
         def mean(field, cond=lambda r: True):
             return grading.nanmean([to_float(r[field]) for r in rs if cond(r)])
         answerable = lambda r: r["case_type"] in ("doc", "multi")
+        # Citations : on sépare « ne cite rien » et « cite mal », sur les cas qui ont un document attendu
+        with_gold = [r for r in rs if r["citation_ok"] != ""]
+        citing = [r for r in with_gold if not math.isnan(to_float(r["citation_valid"]))]
+        silent = [r for r in with_gold if math.isnan(to_float(r["citation_valid"]))]
         by_case = {}
         for r in rs:
             by_case.setdefault(r["case_id"], []).append((int(r["trial"]), int(r["correct"])))
@@ -202,6 +206,10 @@ def summarize(rows):
             "precisions_inutiles": mean("clarified", answerable),
             "recall_at_5": mean("recall_at_5"),
             "citations_correctes": mean("citation_ok"),
+            "sans_citation": len(silent) / len(with_gold) if with_gold else float("nan"),
+            "sans_citation_refus": grading.nanmean(   # abstentions et demandes de précision
+                [float("1" in (r["abstained"], r["clarified"])) for r in silent]),
+            "citations_correctes_si_citees": grading.nanmean([to_float(r["citation_ok"]) for r in citing]),
             "citations_valides": mean("citation_valid"),
             "fidelite": mean("faithfulness"),
             "pass_hat_3": pass3,
@@ -295,8 +303,9 @@ TABLE_ROWS = [  # (colonne de summary.csv, libellé, format)
     ("precision_demandee", "– précision demandée, ambigus (5)", "pct"),
     ("fausses_abstentions", "Fausses abstentions (30 cas avec réponse)", "pct"),
     ("precisions_inutiles", "Précisions inutiles (30 cas avec réponse)", "pct"),
-    ("recall_at_5", "Recall@5 des passages", "pct"),
+    ("recall_at_5", "Recall@5 (par document)", "pct"),
     ("citations_correctes", "Citations correctes", "pct"),
+    ("citations_correctes_si_citees", "– parmi les réponses qui citent", "pct"),
     ("fidelite", "Fidélité des chiffres", "pct"),
     ("pass_hat_3", "pass^3 (réussi aux 3 essais)", "pct"),
     ("tokens_moyens", "Tokens par demande", "entier"),
