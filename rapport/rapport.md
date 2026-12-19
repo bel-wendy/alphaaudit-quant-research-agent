@@ -79,6 +79,6 @@ Erreurs commentées à l'essai 0. La réponse complète de chaque cas faux est d
 
 ## 7. Usage des assistants IA
 
-Claude (Anthropic) a été utilisé pour écrire une grande partie du projet : le code et ses tests, le jeu de test, la mise au point des consignes de l'agent, l'analyse des erreurs et la rédaction de ce rapport. Les mesures viennent de Qwen2.5 7B, en local, et tous les chiffres de résultat sont recalculés par `eval.py`.
+Nous avons travaillé avec Claude (Anthropic), qui a écrit une grande partie du code et des textes. Son aide a surtout compté sur les points les plus difficiles : la boucle d'agent et la confirmation avant écriture (`agent.py`, `tools.py`), la recherche hybride BM25 et RRF (`bm25.py`, `retrieval.py`), les statistiques et la correction de Holm (`finance.py`), la notation automatique et pass^3 (`grading.py`, `eval.py`), et la variante du niveau 2 (`pipeline.py`). Il a aussi servi pour les tests, le jeu de test, l'analyse des erreurs et la rédaction de ce rapport. Les mesures viennent de Qwen2.5 7B, en local, et tous les chiffres de résultat sont recalculés par `eval.py`.
 
 **Références.** Chen et Zimmermann (2022), *Critical Finance Review* 11(2). McLean et Pontiff (2016), *Journal of Finance* 71(1).

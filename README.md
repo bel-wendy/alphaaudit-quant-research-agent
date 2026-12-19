@@ -22,7 +22,7 @@ Le RAG apporte le gain le plus net. Les outils permettent les calculs, mais l'ag
 Détails : [rapport/rapport.pdf](rapport/rapport.pdf).
 
 **Essayer en une commande** (après l'installation) :
-`python run.py --level 2 --variant controle "Le momentum Mom12m rapporte-t-il moins depuis sa publication ?"`
+`python run.py --level 2 "Quel est le rendement moyen mensuel (en %) de la stratégie Mom12m entre 2000 et 2020 ?"`
 
 ## Les quatre niveaux
 
@@ -80,8 +80,8 @@ Les rendements sont sous licence CC BY 4.0 (fiche Hugging Face du jeu `OpenSourc
 ## Utilisation
 
 ```bash
-python run.py --level 0 "Le momentum Mom12m rapporte-t-il moins depuis sa publication ?"
-python run.py --level 2 "Le momentum Mom12m rapporte-t-il moins depuis sa publication ?"
+python run.py --level 0 "Quel est le rendement moyen mensuel (en %) de la stratégie Mom12m entre 2000 et 2020 ?"
+python run.py --level 2 "Quel est le rendement moyen mensuel (en %) de la stratégie Mom12m entre 2000 et 2020 ?"
 ```
 
 ## Évaluation (recalcule chaque chiffre du rapport)
