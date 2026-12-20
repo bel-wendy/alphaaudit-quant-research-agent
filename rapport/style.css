@@ -12,3 +12,4 @@ tr { break-inside: avoid; }
 th { background: #1d3a5f; color: #fff; text-align: left; }
 th, td { padding: 2pt 5pt; border-bottom: 0.5pt solid #d5dde5; vertical-align: top; }
 code { font: 8.6pt Consolas, monospace; }
+td:first-child { white-space: nowrap; }  /* évite « 0 · LLM / seul » sur deux lignes */
